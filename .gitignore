@@ -6,6 +6,12 @@
 ## ForgeGradle
 /run
 
+## idea
+/*.iml
+/*.ipr
+/*.iws
+/*.launch
+
 ## eclipse
 /eclipse
 /.settings
