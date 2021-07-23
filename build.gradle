@@ -3,7 +3,7 @@ buildscript {
         jcenter()
         maven {
             name = "forge"
-            url = "http://files.minecraftforge.net/maven"
+            url = "https://files.minecraftforge.net/maven"
         }
     }
     dependencies {
@@ -13,7 +13,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle.forge'
 
 
-version = "1.11.0"
+version = project.modVersion
 group= "exter.fodc" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = "OreDictionaryConverter"
 
@@ -26,28 +26,54 @@ dependencies {
 repositories {
      maven {
         name "DVS1 Maven FS'"
-        url 'http://dvs1.progwml6.com/files/maven'
+        url 'https://dvs1.progwml6.com/files/maven'
     }
 }
 
 minecraft {
-    version = "1.12.2-14.23.2.2616"
+    version = "${project.mcVersion}-${project.forgeVersion}"
     runDir = "eclipse"
-    mappings = "snapshot_20180213"
+    
+	replace "@MODID@", project.modId
+	replace "@MODNAME@", project.modName
+	replace "@VERSION@", project.version
+	replace "@MCVERSION@", project.mcVersion
+	replace "@FORGEVERSION@", project.forgeVersion
+	replaceIn "ModOreDicConvert.java"
+    
+	// the mappings can be changed at any time, and must be in the following format.
+    // snapshot_YYYYMMDD   snapshot are built nightly.
+    // stable_#            stables are built at the discretion of the MCP team.
+    // Use non-default mappings at your own risk. they may not always work.
+    // simply re-run your setup task after changing the mappings to update your workspace.
+    mappings = project.mappingsVersion
+    // makeObfSourceJar = false // an Srg named sources jar is made by default. uncomment this to disable.
 }
 
 dependencies {
-    deobfCompile "mezz.jei:jei_1.12.2:4.9.2.196"
+    deobfCompile "mezz.jei:jei_${mcVersion}:${jeiVersion}"
 }
 
 processResources
 {
+	includeEmptyDirs = false
+    
+    // this will ensure that this task is redone when the versions change.
+	inputs.property "modId", project.modId
+	inputs.property "modName", project.modName
+    inputs.property "modVersion", project.modVersion
+    inputs.property "mcVersion", project.minecraft.version
+	inputs.property "forgeVersion", project.forgeVersion
+    
     // replace stuff in mcmod.info, nothing else
     from(sourceSets.main.resources.srcDirs) {
         include 'mcmod.info'
+        include 'pack.mcmeta'
                 
         // replace version and mcversion
-        expand 'version':project.version, 'mcversion':project.minecraft.version
+        expand 'modId':project.modId, 'modName':project.modName,
+		'modVersion':project.modVersion, 'mcVersion':project.minecraft.version,
+		'forgeVersion':project.forgeVersion
     }
         
     // copy everything else, thats not the mcmod.info

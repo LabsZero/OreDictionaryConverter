@@ -1,16 +1,15 @@
 [
 {
-  "modid" : "fodc",
-  "name" : "Ore Dictionary Converter",
-  "version" : "1.11.0",
-  "credits" : "",
-  "authors": [
-    "EXTER"
-  ],
-  "description": "Convert between different versions of the same ore using the Forge Ore Dictionary",
-  "url" : "https://github.com/EXTER7/OreDictionaryConverter",
-  "updateUrl" : "",
-  "logoFile" : "",
+  "modid" : "${modId}",
+  "name" : "${modName}",
+  "version" : "${modVersion}",
+  "mcversion" : "${mcVersion}",
+  "credits" : "Unofficial port of the OreDictionaryConverter mod",
+  "authorList": ["Exter7, Bycey92, Daripher, Taknax-Bo"],
+  "description": "Convert between different versions of the same items using the Forge Ore Dictionary",
+  "url" : "https://www.curseforge.com/minecraft/mc-mods/oredictionaryconverter-updated",
+  "updateUrl" : "https://www.curseforge.com/minecraft/mc-mods/oredictionaryconverter-updated/files",
+  "logoFile" : "icon.png",
   "parent" : "",
   "screenshots": [
   ]
