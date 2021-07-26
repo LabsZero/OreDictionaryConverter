@@ -20,6 +20,8 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+import javax.annotation.Nonnull;
+
 
 public class BlockAutomaticOreConverter extends BlockContainer
 {
@@ -31,18 +33,19 @@ public class BlockAutomaticOreConverter extends BlockContainer
     setResistance(8.0F);
     setHardness(2.5F);
     setSoundType(SoundType.STONE);
-    setUnlocalizedName("fodc.ore_autoconverter");
+    setTranslationKey("fodc.ore_autoconverter");
     setCreativeTab(CreativeTabs.DECORATIONS);
     setRegistryName("ore_autoconverter");
   }
 
+  @Nonnull
   public EnumBlockRenderType getRenderType(IBlockState state)
   {
     return EnumBlockRenderType.MODEL;
   }
 
   @Override
-  public void breakBlock(World world, BlockPos pos, IBlockState state)
+  public void breakBlock(World world, @Nonnull BlockPos pos, @Nonnull IBlockState state)
   {
     TileEntityAutomaticOreConverter te_aoc = (TileEntityAutomaticOreConverter)world.getTileEntity(pos);
 

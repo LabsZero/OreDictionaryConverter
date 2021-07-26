@@ -23,108 +23,10 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.oredict.OreDictionary;
 
+import javax.annotation.Nonnull;
+
 public class TileEntityAutomaticOreConverter extends TileEntity implements ITickable,IInventory
 {
-  public class ItemHandler implements IItemHandler
-  {
-    protected boolean canInsert(int slot,ItemStack stack)
-    {
-      return isItemValidForSlot(slot, stack);
-    }
-
-    protected boolean canExtract(int slot)
-    {
-      return slot >= 8 && slot < 14;
-    }
-    
-    @Override
-    public int getSlots()
-    {
-      return 14;
-    }
-
-    @Override
-    public ItemStack getStackInSlot(int slot)
-    {
-      return inventory[slot];
-    }
-
-    @Override
-    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate)
-    {
-      if(!canInsert(slot,stack))
-      {
-        return stack;
-      }
-      ItemStack is = inventory[slot];
-      if(is.isEmpty())
-      {
-        if(!simulate)
-        {
-          inventory[slot] = stack.copy();
-          markDirty();
-        }
-        return ItemStack.EMPTY;
-      } else if(is.isItemEqual(stack) && ItemStack.areItemStackTagsEqual(is, stack))
-      {
-        if(stack.getCount() + is.getCount() > is.getMaxStackSize())
-        {
-          stack = stack.copy();
-          stack.setCount(stack.getCount() - is.getMaxStackSize() + is.getCount());
-          if(!simulate)
-          {
-            is.setCount(is.getMaxStackSize());
-          }
-        } else
-        {
-          if(!simulate)
-          {
-            is.grow(stack.getCount());
-          }
-          stack = ItemStack.EMPTY;
-        }
-        if(!simulate)
-        {
-          markDirty();
-        }
-        return stack;
-      }
-      return stack;
-    }
-
-    @Override
-    public final ItemStack extractItem(int slot, int amount, boolean simulate)
-    {
-      if(!canExtract(slot))
-      {
-        return ItemStack.EMPTY;
-      }
-      ItemStack is = inventory[slot];
-      if(is.isEmpty())
-      {
-        return ItemStack.EMPTY;
-      }
-      if(amount > is.getCount())
-      {
-        amount = is.getCount();
-      }
-      ItemStack result = is.copy();
-      result.setCount(amount);
-      if(!simulate)
-      {
-        is.shrink(amount);
-        markDirty();
-      }
-      return result;
-    }
-
-    @Override
-    public int getSlotLimit(int slot)
-    {
-      return 64;
-    }
-  }
-
   private ItemStack[] inventory;
   private ItemStack[] targets;
 
@@ -163,7 +65,7 @@ public class TileEntityAutomaticOreConverter extends TileEntity implements ITick
     ItemStack is = getStackInSlot(slot);
     NBTTagCompound tag = new NBTTagCompound();
     is.writeToNBT(tag);
-    compound.setTag("Item_" + String.valueOf(slot), tag);
+    compound.setTag("Item_" + slot, tag);
   }
 
   private void writeTargetToNBT(NBTTagCompound compound, int slot)
@@ -171,18 +73,17 @@ public class TileEntityAutomaticOreConverter extends TileEntity implements ITick
     ItemStack is = targets[slot];
     NBTTagCompound tag = new NBTTagCompound();
     is.writeToNBT(tag);
-    compound.setTag("Target_" + String.valueOf(slot), tag);
+    compound.setTag("Target_" + slot, tag);
   }
 
   @Override
   public void readFromNBT(NBTTagCompound compound)
   {
     super.readFromNBT(compound);
-    int i;
 
-    for(i = 0; i < inventory.length; i++)
+    for(int i = 0; i < inventory.length; i++)
     {
-      NBTTagCompound tag = (NBTTagCompound) compound.getTag("Item_" + String.valueOf(i));
+      NBTTagCompound tag = (NBTTagCompound) compound.getTag("Item_" + i);
       if(tag != null)
       {
         ItemStack stack = ItemStack.EMPTY;
@@ -194,9 +95,9 @@ public class TileEntityAutomaticOreConverter extends TileEntity implements ITick
       }
     }
 
-    for(i = 0; i < targets.length; i++)
+    for(int i = 0; i < targets.length; i++)
     {
-      NBTTagCompound tag = (NBTTagCompound) compound.getTag("Target_" + String.valueOf(i));
+      NBTTagCompound tag = (NBTTagCompound) compound.getTag("Target_" + i);
       if(tag != null)
       {
         ItemStack stack;
@@ -214,6 +115,7 @@ public class TileEntityAutomaticOreConverter extends TileEntity implements ITick
   }
 
   @Override
+  @Nonnull
   public NBTTagCompound writeToNBT(NBTTagCompound compound)
   {
     if(compound == null)
@@ -243,12 +145,14 @@ public class TileEntityAutomaticOreConverter extends TileEntity implements ITick
   }
 
   @Override
+  @Nonnull
   public ItemStack getStackInSlot(int par1)
   {
     return inventory[par1];
   }
 
   @Override
+  @Nonnull
   public ItemStack decrStackSize(int slot, int amount)
   {
     if(!inventory[slot].isEmpty())
@@ -280,6 +184,7 @@ public class TileEntityAutomaticOreConverter extends TileEntity implements ITick
   }
 
   @Override
+  @Nonnull
   public ItemStack removeStackFromSlot(int index)
   {
     if(!inventory[index].isEmpty())
@@ -311,9 +216,9 @@ public class TileEntityAutomaticOreConverter extends TileEntity implements ITick
   }
 
   @Override
-  public boolean isUsableByPlayer(EntityPlayer player)
+  public boolean isUsableByPlayer(@Nonnull EntityPlayer player)
   {
-    return world.getTileEntity(pos) != this ? false : getDistanceSq(player.posX, player.posY, player.posZ) <= 64.0D;
+    return world.getTileEntity(pos) == this && getDistanceSq(player.posX, player.posY, player.posZ) <= 64.0D;
   }
 
   @Override
@@ -501,7 +406,7 @@ public class TileEntityAutomaticOreConverter extends TileEntity implements ITick
   }
 
   @Override
-  public boolean isItemValidForSlot(int i, ItemStack itemstack)
+  public boolean isItemValidForSlot(int i, @Nonnull ItemStack itemstack)
   {
     return i >= 0 && i < 8;
   }
@@ -559,12 +464,14 @@ public class TileEntityAutomaticOreConverter extends TileEntity implements ITick
   }
 
   @Override
+  @Nonnull
   public ITextComponent getDisplayName()
   {
     return new TextComponentString("Ore Autoconverter");
   }
 
   @Override
+  @Nonnull
   public String getName()
   {
     return "Ore Autoconverter";
@@ -598,6 +505,109 @@ public class TileEntityAutomaticOreConverter extends TileEntity implements ITick
     } else
     {
       return super.getCapability(cap, facing);
+    }
+  }
+
+  public class ItemHandler implements IItemHandler
+  {
+    protected boolean canInsert(int slot,ItemStack stack)
+    {
+      return isItemValidForSlot(slot, stack);
+    }
+
+    protected boolean canExtract(int slot)
+    {
+      return slot >= 8 && slot < 14;
+    }
+
+    @Override
+    public int getSlots()
+    {
+      return 14;
+    }
+
+    @Override
+    @Nonnull
+    public ItemStack getStackInSlot(int slot)
+    {
+      return inventory[slot];
+    }
+
+    @Override
+    @Nonnull
+    public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate)
+    {
+      if(!canInsert(slot,stack))
+      {
+        return stack;
+      }
+      ItemStack is = inventory[slot];
+      if(is.isEmpty())
+      {
+        if(!simulate)
+        {
+          inventory[slot] = stack.copy();
+          markDirty();
+        }
+        return ItemStack.EMPTY;
+      } else if(is.isItemEqual(stack) && ItemStack.areItemStackTagsEqual(is, stack))
+      {
+        if(stack.getCount() + is.getCount() > is.getMaxStackSize())
+        {
+          stack = stack.copy();
+          stack.setCount(stack.getCount() - is.getMaxStackSize() + is.getCount());
+          if(!simulate)
+          {
+            is.setCount(is.getMaxStackSize());
+          }
+        } else
+        {
+          if(!simulate)
+          {
+            is.grow(stack.getCount());
+          }
+          stack = ItemStack.EMPTY;
+        }
+        if(!simulate)
+        {
+          markDirty();
+        }
+        return stack;
+      }
+      return stack;
+    }
+
+    @Override
+    @Nonnull
+    public final ItemStack extractItem(int slot, int amount, boolean simulate)
+    {
+      if(!canExtract(slot))
+      {
+        return ItemStack.EMPTY;
+      }
+      ItemStack is = inventory[slot];
+      if(is.isEmpty())
+      {
+        return ItemStack.EMPTY;
+      }
+      if(amount > is.getCount())
+      {
+        amount = is.getCount();
+      }
+      ItemStack result = is.copy();
+      result.setCount(amount);
+      if(!simulate)
+      {
+        is.shrink(amount);
+        markDirty();
+      }
+      return result;
+    }
+
+    @Override
+    public int getSlotLimit(int slot)
+    {
+      return 64;
     }
   }
 }

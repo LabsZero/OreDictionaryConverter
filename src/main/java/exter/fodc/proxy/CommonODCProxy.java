@@ -1,5 +1,6 @@
 package exter.fodc.proxy;
 
+import exter.fodc.network.MessageSetOreConverterPage;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -9,6 +10,7 @@ import exter.fodc.container.ContainerOreConverter;
 import exter.fodc.gui.GuiAutomaticOreConverter;
 import exter.fodc.gui.GuiOreConverter;
 import exter.fodc.tileentity.TileEntityAutomaticOreConverter;
+import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 public class CommonODCProxy implements IGuiHandler
 {
@@ -53,5 +55,8 @@ public class CommonODCProxy implements IGuiHandler
       }
     }
     return null;
+  }
+
+  public void handleClientMessage(MessageSetOreConverterPage message, MessageContext ctx) {
   }
 }

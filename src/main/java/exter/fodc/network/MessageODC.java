@@ -23,66 +23,13 @@ import exter.fodc.tileentity.TileEntityAutomaticOreConverter;
 
 public class MessageODC implements IMessage
 {
-  static private class SyncRunnable implements Runnable
-  {
-    private NBTTagCompound data;
-    private World world;
-    public SyncRunnable(NBTTagCompound data,World world)
-    {
-      this.data = data;
-      this.world = world;
-    }
-    @Override
-    public void run()
-    {
-      int x = data.getInteger("x");
-      int y = data.getInteger("y");
-      int z = data.getInteger("z");
-      int dim = data.getInteger("dim");
-      if(dim == world.provider.getDimension())
-      {
-        TileEntityAutomaticOreConverter tile = (TileEntityAutomaticOreConverter)world.getTileEntity(new BlockPos(x,y,z));
-        if(tile != null)
-        {
-          tile.readFromNBT(data);
-          if(!world.isRemote)
-          {
-            tile.markDirty();
-          }
-        }
-      }
-    }
-    
-  }
-  
-  static public class Handler implements IMessageHandler<MessageODC, IMessage>
-  {
-    @Override
-    public IMessage onMessage(MessageODC message, MessageContext ctx)
-    {
-      IThreadListener main_thread;
-      World world;
-      if(ctx.side == Side.SERVER)
-      {
-        world = ctx.getServerHandler().player.world;
-        main_thread = (WorldServer)world;
-      } else
-      {
-        world = getClientWorld();
-        main_thread = Minecraft.getMinecraft();
-      }
-      main_thread.addScheduledTask(new SyncRunnable(message.data,world));
-      return null;
-    }
-  }
-  
   @SideOnly(Side.CLIENT)
   static private World getClientWorld()
   {
     return Minecraft.getMinecraft().world;
   }
-  
-  NBTTagCompound data;
+
+  private NBTTagCompound data;
 
   public MessageODC()
   {
@@ -126,5 +73,59 @@ public class MessageODC implements IMessage
       throw new RuntimeException(e);
     }
   }
-  
+
+  static private class SyncRunnable implements Runnable
+  {
+    private NBTTagCompound data;
+    private World world;
+
+    public SyncRunnable(NBTTagCompound data,World world)
+    {
+      this.data = data;
+      this.world = world;
+    }
+
+    @Override
+    public void run()
+    {
+      int x = data.getInteger("x");
+      int y = data.getInteger("y");
+      int z = data.getInteger("z");
+      int dim = data.getInteger("dim");
+      if(dim == world.provider.getDimension())
+      {
+        TileEntityAutomaticOreConverter tile = (TileEntityAutomaticOreConverter)world.getTileEntity(new BlockPos(x,y,z));
+        if(tile != null)
+        {
+          tile.readFromNBT(data);
+          if(!world.isRemote)
+          {
+            tile.markDirty();
+          }
+        }
+      }
+    }
+
+  }
+
+  public static class Handler implements IMessageHandler<MessageODC, IMessage>
+  {
+    @Override
+    public IMessage onMessage(MessageODC message, MessageContext ctx)
+    {
+      IThreadListener main_thread;
+      World world;
+      if(ctx.side == Side.SERVER)
+      {
+        world = ctx.getServerHandler().player.world;
+        main_thread = (WorldServer)world;
+      } else
+      {
+        world = getClientWorld();
+        main_thread = Minecraft.getMinecraft();
+      }
+      main_thread.addScheduledTask(new SyncRunnable(message.data,world));
+      return null;
+    }
+  }
 }

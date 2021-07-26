@@ -8,6 +8,8 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import exter.fodc.registry.OreNameRegistry;
 
+import javax.annotation.Nonnull;
+
 public class SlotOreConverter extends Slot
 {
   /** The ore matrix inventory linked to this result slot. */
@@ -53,6 +55,7 @@ public class SlotOreConverter extends Slot
    * second int arg. Returns the new stack.
    */
   @Override
+  @Nonnull
   public ItemStack decrStackSize(int amount)
   {
     if (getHasStack())
@@ -78,7 +81,8 @@ public class SlotOreConverter extends Slot
   }
 
   @Override
-  public ItemStack onTake(EntityPlayer player, ItemStack stack)
+  @Nonnull
+  public ItemStack onTake(EntityPlayer player, @Nonnull ItemStack stack)
   {
     onCrafting(stack);
 
@@ -86,12 +90,12 @@ public class SlotOreConverter extends Slot
     {
       //Something went wrong.
       Set<String> res_names = OreNameRegistry.findAllOreNames(stack);
-      String message = "Ore converter atempted to convert without consuming an input. Ore names:";
+      StringBuilder message = new StringBuilder("Ore converter attempted to convert without consuming an input. Ore names:");
       for(String n:res_names)
       {
-        message += " " + n;
+        message.append(" ").append(n);
       }
-      throw new RuntimeException(message);
+      throw new RuntimeException(message.toString());
     }
     
     return ore_matrix.decrStackSize(input_slot, 1);

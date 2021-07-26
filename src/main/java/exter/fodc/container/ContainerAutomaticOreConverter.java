@@ -7,6 +7,8 @@ import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
+import javax.annotation.Nonnull;
+
 public class ContainerAutomaticOreConverter extends Container
 {
   private TileEntityAutomaticOreConverter te_aoc;
@@ -56,15 +58,16 @@ public class ContainerAutomaticOreConverter extends Container
   }
 
   @Override
-  public boolean canInteractWith(EntityPlayer par1EntityPlayer)
+  public boolean canInteractWith(@Nonnull EntityPlayer par1EntityPlayer)
   {
     return te_aoc.isUsableByPlayer(par1EntityPlayer);
   }
 
+  @Nonnull
   public ItemStack transferStackInSlot(EntityPlayer player, int slot_index)
   {
     ItemStack slot_stack = ItemStack.EMPTY;
-    Slot slot = (Slot) inventorySlots.get(slot_index);
+    Slot slot = inventorySlots.get(slot_index);
 
     if (slot != null && slot.getHasStack())
     {

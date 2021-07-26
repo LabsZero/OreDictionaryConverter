@@ -23,7 +23,7 @@ public class ODCJEIPlugin implements IModPlugin
     registry.addRecipes(OreConverterJEI.getRecipes());    
     registry.getRecipeTransferRegistry().addRecipeTransferHandler(
         ContainerOreConverter.class, "fodc.oreconverter", 0, 25, 25, 36);
-    registry.addRecipeCategoryCraftingItem(new ItemStack(ModOreDicConvert.item_oreconverter), "fodc.oreconverter");
+    registry.addRecipeCategoryCraftingItem(new ItemStack(ModOreDicConvert.ITEM_ORECONV), "fodc.oreconverter");
   }
 
   @Override

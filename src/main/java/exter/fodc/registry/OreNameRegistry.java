@@ -29,7 +29,7 @@ public class OreNameRegistry
 
   static public void preInit(Configuration config)
   {
-    valid_ore_names = new HashSet<String>();
+    valid_ore_names = new HashSet<>();
     String whitelist_line = config.get(Configuration.CATEGORY_GENERAL, "whitelist", "^ore.*,^ingot.*,^dust.*,^block.*",WHITELIST_COMMENT).getString();
     String blacklist_line = config.get(Configuration.CATEGORY_GENERAL, "blacklist", "",BLACKLIST_COMMENT).getString();
     whitelist = compilePatterns(whitelist_line);
@@ -38,21 +38,20 @@ public class OreNameRegistry
   
   static private List<Pattern> compilePatterns(String line)
   {
-    List<Pattern> list = new ArrayList<Pattern>();
+    List<Pattern> list = new ArrayList<>();
     String[] tokens = line.split(",");
     for(String t: tokens)
     {
       t = t.trim();
-      if(t == null || t.isEmpty())
+      if(!t.isEmpty())
       {
-        continue;
-      }
-      try
-      {
-        list.add(Pattern.compile(t));
-      } catch(PatternSyntaxException e)
-      {
-        ModOreDicConvert.log.warn("Pattern '" + t + "' has invalid syntax.");
+        try
+        {
+          list.add(Pattern.compile(t));
+        } catch(PatternSyntaxException e)
+        {
+          ModOreDicConvert.log.warn("Pattern '" + t + "' has invalid syntax.");
+        }
       }
     }
     return list;
@@ -75,7 +74,7 @@ public class OreNameRegistry
   // Find all ore names of a item stack in the dictionary.
   static public Set<String> findAllOreNames(ItemStack it)
   {
-    Set<String> results = new HashSet<String>();
+    Set<String> results = new HashSet<>();
     for (String name : valid_ore_names)
     {
       for (ItemStack ore : OreDictionary.getOres(name))

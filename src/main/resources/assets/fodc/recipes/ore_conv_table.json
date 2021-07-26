@@ -4,16 +4,15 @@
   },
   "pattern": [
     "O",
-    "W"
+    "B"
   ],
   "type": "forge:ore_shaped",
   "key": {
     "O": {
       "item": "fodc:ore_converter"
     },
-    "W": {
-      "type": "forge:ore_dict",
-      "ore": "plankWood"
+    "B": {
+      "item": "minecraft:crafting_table"
     }
   }
 }

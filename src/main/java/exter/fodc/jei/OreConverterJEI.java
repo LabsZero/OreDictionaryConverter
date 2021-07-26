@@ -40,7 +40,7 @@ public class OreConverterJEI
     {
       this.input = Collections.singletonList(Collections.singletonList(input));
       this.input_item = input;
-      this.output = new ArrayList<ItemStack>();
+      this.output = new ArrayList<>();
       
       Set<String> names = OreNameRegistry.findAllOreNames(input);
       if(names.isEmpty())
@@ -68,9 +68,10 @@ public class OreConverterJEI
     }
 
     @Override
+    @Nonnull
     public List<String> getTooltipStrings(int mouseX, int mouseY)
     {
-      return null;
+      return new ArrayList<>();
     }
 
     @Override
@@ -165,6 +166,7 @@ public class OreConverterJEI
     }
 
 	@Override
+    @Nonnull
 	public String getModName() {
 		return ModOreDicConvert.MODNAME;
 	}
@@ -193,6 +195,7 @@ public class OreConverterJEI
     }
 
     @Override
+    @Nonnull
     public String getRecipeCategoryUid(Wrapper recipe)
     {
       return "fodc.oreconverter";
@@ -201,7 +204,7 @@ public class OreConverterJEI
 
   static public List<Wrapper> getRecipes()
   {
-    List<Wrapper> recipes = new ArrayList<Wrapper>();
+    List<Wrapper> recipes = new ArrayList<>();
 
     for(String ore:OreNameRegistry.getOreNames())
     {

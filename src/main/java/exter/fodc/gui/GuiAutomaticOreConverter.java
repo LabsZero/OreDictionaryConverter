@@ -2,6 +2,7 @@ package exter.fodc.gui;
 
 import java.io.IOException;
 
+import net.minecraft.inventory.Slot;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
@@ -29,13 +30,13 @@ public class GuiAutomaticOreConverter extends GuiContainer
   public class TargetSlot
   {
 
-    final public int x, y;
-    final public int position;
+    public final int x, y;
+    public final int position;
 
-    public TargetSlot(int xx, int yy, int pos)
+    public TargetSlot(int x, int y, int pos)
     {
-      x = xx;
-      y = yy;
+      this.x = x;
+      this.y = y;
       position = pos;
     }
     
@@ -67,8 +68,7 @@ public class GuiAutomaticOreConverter extends GuiContainer
         GlStateManager.translate(0.0F, 0.0F, 32.0F);
         zLevel = 200.0F;
         itemRender.zLevel = 200.0F;
-        FontRenderer font = null;
-        if (item != null) font = item.getItem().getFontRenderer(item);
+        FontRenderer font = item.getItem().getFontRenderer(item);
         if (font == null) font = fontRenderer;
         itemRender.renderItemAndEffectIntoGUI(item, window_x + x, window_y + y);
         itemRender.renderItemOverlayIntoGUI(font, item, window_x + x, window_y + y, null);
@@ -76,11 +76,21 @@ public class GuiAutomaticOreConverter extends GuiContainer
         itemRender.zLevel = 0.0F;
       }
     }
+
+    public void drawTooltip(GuiAutomaticOreConverter gui, int mouseX, int mouseY) {
+      ItemStack item = te_autoconverter.getTarget(this.position);
+      if (!item.isEmpty()) {
+        int window_x = (width - xSize) / 2;
+        int window_y = (height - ySize) / 2;
+        gui.renderToolTip(item, mouseX - window_x, mouseY - window_y);
+      }
+
+    }
   }
 
   public TargetSlot getTargetSlotAt(int x, int y)
   {
-    for(TargetSlot s:target_slots)
+    for(TargetSlot s : target_slots)
     {
       if(x >= s.x + 1 && x <= s.x + 17 && y >= s.y + 1 && y <= s.y + 17)
       {
@@ -97,10 +107,10 @@ public class GuiAutomaticOreConverter extends GuiContainer
     ySize = 210;
     te_autoconverter = aoc;
     target_slots = new TargetSlot[18];
-    int i,j;
-    for(i = 0; i < 2; i++)
+
+    for(int i = 0; i < 2; i++)
     {
-      for(j = 0; j < 9; j++)
+      for(int j = 0; j < 9; j++)
       {
         int s = i * 9 + j;
         target_slots[s] = new TargetSlot(j * 18 + 8, i * 18 + 76, s);
@@ -135,11 +145,29 @@ public class GuiAutomaticOreConverter extends GuiContainer
    * items)
    */
   @Override
-  protected void drawGuiContainerForegroundLayer(int par1, int par2)
+  protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY)
   {
     fontRenderer.drawString("Ore Autoconverter", 8, 6, 4210752);
     fontRenderer.drawString("Targets", 8, 65, 4210752);
     fontRenderer.drawString("Inventory", 8, this.ySize - 96 + 2, 4210752);
+
+    int window_x = (this.width - this.xSize) / 2;
+    int window_y = (this.height - this.ySize) / 2;
+    GuiAutomaticOreConverter.TargetSlot tSlot = getTargetSlotAt(mouseX - window_x, mouseY - window_y);
+    if (tSlot != null) {
+      tSlot.drawTooltip(this, mouseX, mouseY);
+    }
+
+    for(int i1 = 0; i1 < inventorySlots.inventorySlots.size(); ++i1) {
+      Slot slot = inventorySlots.inventorySlots.get(i1);
+      if (isMouseOverSlot(slot, mouseX, mouseY) && slot.isEnabled() && !slot.getStack().isEmpty()) {
+        renderToolTip(slot.getStack(), mouseX - window_x, mouseY - window_y);
+      }
+    }
+  }
+
+  private boolean isMouseOverSlot(Slot slotIn, int mouseX, int mouseY) {
+    return isPointInRegion(slotIn.xPos, slotIn.yPos, 16, 16, mouseX, mouseY);
   }
 
   /**
@@ -152,8 +180,8 @@ public class GuiAutomaticOreConverter extends GuiContainer
     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     
     mc.getTextureManager().bindTexture(GUI_TEXTURE);
-    int window_x = (this.width - this.xSize) / 2;
-    int window_y = (this.height - this.ySize) / 2;
+    int window_x = (width - xSize) / 2;
+    int window_y = (height - ySize) / 2;
     
     drawTexturedModalRect(window_x, window_y, 0, 0, xSize, ySize);
     RenderHelper.enableGUIStandardItemLighting();
@@ -165,8 +193,8 @@ public class GuiAutomaticOreConverter extends GuiContainer
     GL11.glEnable(GL12.GL_RESCALE_NORMAL);
     GL11.glEnable(GL11.GL_COLOR_MATERIAL);
     GL11.glEnable(GL11.GL_LIGHTING);
-    int i;
-    for(i = 0; i < 18; i++)
+
+    for(int i = 0; i < 18; i++)
     {
       target_slots[i].drawSlot();
     }

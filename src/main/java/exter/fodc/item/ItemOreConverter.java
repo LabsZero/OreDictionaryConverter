@@ -12,6 +12,8 @@ import net.minecraft.world.World;
 import exter.fodc.ModOreDicConvert;
 import exter.fodc.proxy.CommonODCProxy;
 
+import javax.annotation.Nonnull;
+
 public class ItemOreConverter extends Item
 {
   public ItemOreConverter()
@@ -19,12 +21,13 @@ public class ItemOreConverter extends Item
     super();
     maxStackSize = 1;
     setCreativeTab(CreativeTabs.MISC);
-    setUnlocalizedName("fodc.ore_converter");
+    setTranslationKey("fodc.ore_converter");
     setRegistryName("ore_converter");
   }
 
   @Override
-  public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand)
+  @Nonnull
+  public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, @Nonnull EnumHand hand)
   {
     player.openGui(ModOreDicConvert.instance, CommonODCProxy.GUI_ORECONVERTER, world, 0, 0, 0);
     return ActionResult.newResult(EnumActionResult.SUCCESS, player.getHeldItem(hand));

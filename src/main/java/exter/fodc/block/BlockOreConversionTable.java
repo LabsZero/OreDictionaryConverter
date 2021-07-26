@@ -18,7 +18,7 @@ public class BlockOreConversionTable extends Block
   public BlockOreConversionTable()
   {
     super(Material.WOOD);
-    setUnlocalizedName("fodc.ore_conv_table");
+    setTranslationKey("fodc.ore_conv_table");
     setHardness(2.5F);
     setSoundType(SoundType.WOOD);
     setCreativeTab(CreativeTabs.DECORATIONS);

@@ -1,8 +1,10 @@
 package exter.fodc;
 
+import exter.fodc.network.MessageSetOreConverterPage;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.common.Mod;
@@ -37,46 +39,30 @@ import exter.fodc.tileentity.TileEntityAutomaticOreConverter;
     modid = ModOreDicConvert.MODID,
     name = ModOreDicConvert.MODNAME,
     version = ModOreDicConvert.MODVERSION,
-    dependencies = "required-after:forge@[14.23.2.2616,)"
+    dependencies = "required-after:forge@[@FORGEVERSION@,)"
     )
+@Mod.EventBusSubscriber
 public class ModOreDicConvert
 {
-  public static final String MODID = "fodc";
-  public static final String MODNAME = "Ore Dictionary Converter";
-  public static final String MODVERSION = "1.11.0";
+  public static final String MODID = "@MODID@";
+  public static final String MODNAME = "@MODNAME@";
+  public static final String MODVERSION = "@VERSION@";
 
-  public static ItemOreConverter item_oreconverter = new ItemOreConverter();
-  @Instance("fodc")
+  @Instance(MODID)
   public static ModOreDicConvert instance;
 
   // Says where the client and server 'proxy' code is loaded.
   @SidedProxy(clientSide = "exter.fodc.proxy.ClientODCProxy", serverSide = "exter.fodc.proxy.CommonODCProxy")
   public static CommonODCProxy proxy;
-  public static BlockOreConversionTable block_oreconvtable = new BlockOreConversionTable();
-  public static BlockAutomaticOreConverter block_oreautoconv = new BlockAutomaticOreConverter();
-  
+  public static final BlockOreConversionTable BLOCK_ORECONVTABLE = new BlockOreConversionTable();
+  public static final BlockAutomaticOreConverter BLOCK_OREAUTOCONV = new BlockAutomaticOreConverter();
+  public static final ItemOreConverter ITEM_ORECONV = new ItemOreConverter();
+
   public static Logger log;
-  
+
   public static boolean log_orenames;
 
   public static SimpleNetworkWrapper network_channel;
-  
-  
-  @Mod.EventBusSubscriber
-  public static class RegistrationHandler {
-    @SubscribeEvent
-    public static void registerItems(RegistryEvent.Register<Item> event) {
-    	IForgeRegistry<Item> registry = event.getRegistry();
-        registry.registerAll(item_oreconverter);
-        registry.registerAll((new ItemBlock(block_oreconvtable).setRegistryName(block_oreconvtable.getRegistryName())),
-        		(new ItemBlock(block_oreautoconv).setRegistryName(block_oreautoconv.getRegistryName())));
-    }
-    
-    @SubscribeEvent
-    public static void registerBlocks(RegistryEvent.Register<Block> event) {
-        event.getRegistry().registerAll(block_oreconvtable, block_oreautoconv);
-    }
-  }
 
   @EventHandler
   public void preInit(FMLPreInitializationEvent event)
@@ -87,8 +73,8 @@ public class ModOreDicConvert
     log_orenames = config.getBoolean("log_names", Configuration.CATEGORY_GENERAL, false, "Log registered ore names.");
     OreNameRegistry.preInit(config);
     config.save();
-    
-    
+
+
     NetworkRegistry.INSTANCE.registerGuiHandler(this, proxy);
     
     /*
@@ -103,17 +89,19 @@ public class ModOreDicConvert
     GameRegistry.register(new ItemBlock(block_oreconvtable).setRegistryName(block_oreconvtable.getRegistryName()));
     GameRegistry.register(new ItemBlock(block_oreautoconv).setRegistryName(block_oreautoconv.getRegistryName()));
     */
-    
-    
+
+
     network_channel = NetworkRegistry.INSTANCE.newSimpleChannel("EXTER.FODC");
     network_channel.registerMessage(MessageODC.Handler.class, MessageODC.class, 0, Side.SERVER);
-    network_channel.registerMessage(MessageODC.Handler.class, MessageODC.class, 0, Side.CLIENT);
+    network_channel.registerMessage(MessageODC.Handler.class, MessageODC.class, 1, Side.CLIENT);
+    network_channel.registerMessage(MessageSetOreConverterPage.Handler.class, MessageSetOreConverterPage.class, 2, Side.SERVER);
+    network_channel.registerMessage(MessageSetOreConverterPage.Handler.class, MessageSetOreConverterPage.class, 3, Side.CLIENT);
   }
 
   @EventHandler
   public void init(FMLInitializationEvent event)
   {
-    GameRegistry.registerTileEntity(TileEntityAutomaticOreConverter.class, "AutoOreConverter");
+    GameRegistry.registerTileEntity(TileEntityAutomaticOreConverter.class, new ResourceLocation(MODID, "AutoOreConverter"));
     proxy.init();
 
     /*
@@ -161,11 +149,26 @@ public class ModOreDicConvert
       if(name == null)
       {
         log.warn("null name in Ore Dictionary.");
-        continue;
       }
-      OreNameRegistry.registerOreName(name);
+      else
+      {
+        OreNameRegistry.registerOreName(name);
+      }
     }
     MinecraftForge.EVENT_BUS.register(this);
+  }
+
+  @SubscribeEvent
+  public static void registerItems(RegistryEvent.Register<Item> event) {
+    IForgeRegistry registry = event.getRegistry();
+    registry.register(ITEM_ORECONV);
+    registry.register((new ItemBlock(BLOCK_ORECONVTABLE)).setRegistryName(BLOCK_ORECONVTABLE.getRegistryName()));
+    registry.register((new ItemBlock(BLOCK_OREAUTOCONV)).setRegistryName(BLOCK_OREAUTOCONV.getRegistryName()));
+  }
+
+  @SubscribeEvent
+  public static void registerBlocks(RegistryEvent.Register<Block> event) {
+    event.getRegistry().registerAll(BLOCK_ORECONVTABLE, BLOCK_OREAUTOCONV);
   }
 
   @SubscribeEvent
@@ -173,38 +176,34 @@ public class ModOreDicConvert
   {
     for(Mapping<Block> mapping:event.getAllMappings())
     {
-      String name = mapping.key.getResourcePath();
+      String name = mapping.key.getPath();
       if(name.equals("oreconvtable"))
       {
-        mapping.remap(block_oreconvtable);
+        mapping.remap(BLOCK_ORECONVTABLE);
       } else if(name.equals("oreautoconverter"))
       {
-        mapping.remap(block_oreautoconv);
+        mapping.remap(BLOCK_OREAUTOCONV);
       } else
       {
         mapping.warn();
       }
     }
   }
-  
+
   @SubscribeEvent
   public void remapItems(MissingMappings<Item> event)
   {
     for(Mapping<Item> map:event.getAllMappings())
     {
-      String name = map.key.getResourcePath();
-      if(name.equals("oreconverter"))
-      {
-        map.remap(item_oreconverter);
-      } else if(name.equals("oreconvtable"))
-      {
-        map.remap(ItemBlock.getItemFromBlock(block_oreconvtable));
-      } else if(name.equals("oreautoconverter"))
-      {
-        map.remap(ItemBlock.getItemFromBlock(block_oreautoconv));
-      } else
-      {
-        map.warn();
+      String name = map.key.getPath();
+      if (name.equals("oreconverter")) {
+        map.remap(ITEM_ORECONV);
+      } else if (name.equals("oreconvtable")) {
+        map.remap(ItemBlock.getItemFromBlock(BLOCK_ORECONVTABLE));
+      } else if (name.equals("oreautoconverter")) {
+        map.remap(ItemBlock.getItemFromBlock(BLOCK_OREAUTOCONV));
+      } else {
+          map.warn();
       }
     }
   }
