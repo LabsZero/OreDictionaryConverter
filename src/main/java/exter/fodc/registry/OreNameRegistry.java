@@ -31,7 +31,7 @@ public class OreNameRegistry
   {
     valid_ore_names = new HashSet<>();
     String whitelist_line = config.get(Configuration.CATEGORY_GENERAL, "whitelist", "^ore.*,^ingot.*,^dust.*,^block.*",WHITELIST_COMMENT).getString();
-    String blacklist_line = config.get(Configuration.CATEGORY_GENERAL, "blacklist", "",BLACKLIST_COMMENT).getString();
+    String blacklist_line = config.get(Configuration.CATEGORY_GENERAL, "blacklist", "^oreCertusQuartz$,^oreChargedCertusQuartz$,^blockClay$,^blockStair$,^blockGlassHardened$,^blockCoil$,^blockMotor$,^blockElevator$",BLACKLIST_COMMENT).getString();
     whitelist = compilePatterns(whitelist_line);
     blacklist = compilePatterns(blacklist_line);
   }
